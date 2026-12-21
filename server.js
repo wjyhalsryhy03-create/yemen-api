@@ -2,7 +2,9 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: ["https://shahnyem.blogspot.com", "http://shahnyem.blogspot.com"]
+}));
 app.use(express.json());
 
 /* =========================
@@ -16,6 +18,13 @@ let packages = [
   { id: 4, name: "يمن فورجي 10GB", type: "yemen4g", price: 3000 },
   { id: 5, name: "PUBG Pack", type: "games", price: 1500 }
 ];
+
+/* =========================
+   الصفحة الرئيسية - يحول لموقعك
+========================= */
+app.get("/", (req, res) => {
+  res.redirect("https://shahnyem.blogspot.com");
+});
 
 /* =========================
    GET ALL PACKAGES
@@ -33,31 +42,23 @@ app.get("/api/packages/:type", (req, res) => {
 });
 
 /* =========================
-   CREATE ORDER (IMPORTANT)
+   CREATE ORDER
 ========================= */
 app.post("/api/order", (req, res) => {
   const { phone, packageId, method } = req.body;
-
   const pack = packages.find(p => p.id === packageId);
-
   if (!pack) {
     return res.status(404).json({ message: "Package not found" });
   }
-
   const order = {
     id: Date.now(),
     phone,
     package: pack,
-    method, // wallet / manual / agent
+    method,
     status: "pending"
   };
-
   orders.push(order);
-
-  res.json({
-    message: "Order created successfully",
-    order
-  });
+  res.json({ message: "Order created successfully", order });
 });
 
 /* =========================
@@ -73,28 +74,21 @@ app.get("/api/orders", (req, res) => {
 app.put("/api/order/:id", (req, res) => {
   const id = parseInt(req.params.id);
   const { status } = req.body;
-
   let order = orders.find(o => o.id === id);
-
   if (!order) return res.status(404).json({ message: "Not found" });
-
   order.status = status;
-
   res.json({ message: "Updated", order });
 });
 
 /* =========================
-   WALLET SYSTEM (SIMULATION)
+   WALLET SYSTEM
 ========================= */
 let wallets = {};
 
 app.post("/api/wallet/add", (req, res) => {
   const { user, amount } = req.body;
-
   if (!wallets[user]) wallets[user] = 0;
-
   wallets[user] += amount;
-
   res.json({ user, balance: wallets[user] });
 });
 
@@ -104,8 +98,9 @@ app.get("/api/wallet/:user", (req, res) => {
 });
 
 /* =========================
-   START SERVER
+   START SERVER - لـ Render
 ========================= */
-app.listen(3000, () => {
-  console.log("🔥 Gateway API running on http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log("Gateway API running on " + PORT);
 });
