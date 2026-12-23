@@ -3,10 +3,10 @@
     {
       "type": "vless",
       "listen": "0.0.0.0",
-      "listen_port": 8080,
+      "listen_port": 10000,
       "users": [
         {
-          "uuid": "a1b2c3d4-e5f6-4a7b-8c9d-e0f1a2b3c4d5",
+          "uuid": "11111111-2222-3333-4444-555555555555",
           "flow": ""
         }
       ],
@@ -18,16 +18,7 @@
   ],
   "outbounds": [
     {
-      "type": "direct",
-      "tag": "direct"
-    },
-    {
-      "type": "block",
-      "tag": "block"
+      "type": "direct"
     }
-  ],
-  "route": {
-    "rules": [],
-    "final": "direct"
-  }
+  ]
 }
